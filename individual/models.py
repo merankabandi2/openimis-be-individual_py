@@ -60,6 +60,10 @@ class Individual(HistoryModel):
             user_districts_match_individual = LocationManager().build_user_location_filter_query(
                 user._u
             )
+            # An empty filter opens every location. OR-ed below, it would be dropped
+            # and leave only the group clause, hiding every individual without a group.
+            if not user_districts_match_individual:
+                return queryset
             individual_has_group = models.Q(("groupindividuals__group__isnull", False))
             user_districts_match_individual_group = LocationManager().build_user_location_filter_query(
                 user._u,
